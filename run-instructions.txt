@@ -1,23 +1,23 @@
 HOW TO LOAD THE BUNDLE AND BUILD THE SBC REPORTS (PowerShell)
 
-Run all commands from the folder that holds hapi-fhir-transaction-bundle.json
-and build_sbc_report.py.
+Run all commands from the repo's top-level folder (the one that holds the
+scripts and reports folders). All scripts and the bundle live in scripts\.
 
 1. START HAPI
-   Start Docker Desktop and the HAPI FHIR container. Wait until this
-   returns JSON (not an error):
+   Start Docker Desktop and the HAPI FHIR container (hapi). Wait until this
+   address shows JSON in your web browser (not an error):
 
-   curl.exe -s "http://localhost:8080/fhir/metadata" -o NUL
+   http://localhost:8080/fhir/metadata
 
-2. LOAD THE BUNDLE (33 resources, safe to repeat)
+2. LOAD THE BUNDLE (34 resources, safe to repeat)
 
-   curl.exe -X POST "http://localhost:8080/fhir" -H "Content-Type: application/fhir+json" -H "Accept: application/fhir+json" --data-binary "@hapi-fhir-transaction-bundle.json" -o bundle-response.json
+   curl.exe -X POST "http://localhost:8080/fhir" -H "Content-Type: application/fhir+json" -H "Accept: application/fhir+json" --data-binary "@scripts/hapi-fhir-transaction-bundle.json" -o bundle-response.json
 
    Note: use curl.exe, not curl. In PowerShell, plain curl is an alias
    for Invoke-WebRequest and the flags will fail.
 
 3. CHECK THE LOAD
-   Expect 33 entries, all "200 OK":
+   Expect 34 entries, all "200 OK":
 
    (Get-Content bundle-response.json -Raw | ConvertFrom-Json).entry.response.status | Group-Object
 
@@ -27,19 +27,19 @@ and build_sbc_report.py.
 4. SPOT-CHECK THE DOLLAR FIELDS
    No "currency" anywhere in the bundle (expect Count 0):
 
-   Select-String -Path hapi-fhir-transaction-bundle.json -Pattern '"currency"' | Measure-Object
+   Select-String -Path scripts/hapi-fhir-transaction-bundle.json -Pattern '"currency"' | Measure-Object
 
-   "unit": "USD" appears 90 times (expect Count 90):
+   "unit": "USD" appears 92 times (expect Count 92):
 
-   Select-String -Path hapi-fhir-transaction-bundle.json -Pattern '"unit"\s*:\s*"USD"' | Measure-Object
+   Select-String -Path scripts/hapi-fhir-transaction-bundle.json -Pattern '"unit"\s*:\s*"USD"' | Measure-Object
 
 5. BUILD THE REPORTS
-   python build_sbc_report.py
+   python scripts/build_sbc_report.py
 
    Writes one sbc-report-<patient id>.json per employee into .\reports
    (six files). To pick another server or folder:
 
-   python build_sbc_report.py --base http://localhost:8080/fhir --out .\reports
+   python scripts/build_sbc_report.py --base http://localhost:8080/fhir --out .\reports
 
 6. TROUBLESHOOTING
    - "connection refused": HAPI is not up yet. Wait and retry step 1.
@@ -48,3 +48,13 @@ and build_sbc_report.py.
    - Reports show no dollar amounts: the loaded data still has "currency"
      on Quantity. Reload the current bundle (step 2).
    - Generated timestamps differ on every run. That is expected.
+
+7. VERIFY THE LOAD (optional, recommended after any bundle change)
+   Loads the bundle, reads Tom's plan back from the server, rebuilds his
+   report from the server and compares it with reports\sbc-report-tom-brennan.json:
+
+   python scripts/verify_against_server.py --load scripts/hapi-fhir-transaction-bundle.json --report reports/sbc-report-tom-brennan.json --builder scripts/build_sbc_report.py
+
+   Prints OK or PROBLEM per check; ends with ALL CHECKS PASSED when clean.
+   scripts/build_sbc_report.py can also read the bundle file with no server:
+   python scripts/build_sbc_report.py --bundle scripts/hapi-fhir-transaction-bundle.json --only tom-brennan --out .\reports
