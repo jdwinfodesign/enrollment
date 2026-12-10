@@ -12,6 +12,18 @@ The original is untouched. Additions:
                      content_dependencies, notes
 Output files are named sbc-report-<patient_id>.json.
 
+v3 additions (2026-11-24, proposal):
+  5. cost.qualifiers in the store -> "deductible_applies": true/false plus
+     "deductible_scope": none | overall | prescription on each
+     in_network / out_of_network cost item
+  6. important_questions[overall].services_covered_before_deductible
+  7. gaps for those two slots are emitted only for plans without the flags
+  8. --bundle <file> reads a Bundle file offline; --only <patient-id>
+  9. "tier": "individual" | "family" on cost items that carry that qualifier
+ 10. important_questions[overall] gains has_other_specific_deductibles (derived),
+     specialist_referral_required, out_of_network_coverage and
+     out_of_pocket_exclusions (from plan extensions, when present)
+
 Original description follows.
 
 Queries a HAPI FHIR server and produces one JSON "database report" per
@@ -29,9 +41,10 @@ This report does NOT include any regulatory/boilerplate content
 that's DITA-side conditional content, not database content, and is out
 of scope here by design.
 
-Usage:
-    python build_sbc_report.py
-    python build_sbc_report.py --base http://localhost:8080/fhir --out ./reports
+Usage (from the repo's top-level folder):
+    python scripts/build_sbc_report.py --out ./reports
+    python scripts/build_sbc_report.py --base http://localhost:8080/fhir --out ./reports
+    python scripts/build_sbc_report.py --bundle scripts/hapi-fhir-transaction-bundle.json --out ./reports
 """
 
 import argparse
@@ -40,6 +53,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
+GENERATED_FROM = "HAPI FHIR server (database report only — no regulatory/DITA content included)"
 
 COPAY_TYPE_DISPLAY = {
     "copay": "Copay",
@@ -94,6 +109,14 @@ def money_str(cost):
     return str(value.get("value"))
 
 
+# cost.qualifiers switch (system urn:fictive:alderwood-demo:deductible-scope)
+DEDUCTIBLE_SCOPE = {
+    "deductible-none": (False, "none"),
+    "deductible-overall": (True, "overall"),
+    "deductible-prescription": (True, "prescription"),
+}
+
+
 def extract_costs(benefit):
     """Split a specificCost.benefit's cost[] entries by network applicability."""
     result = {"in_network": [], "out_of_network": []}
@@ -102,8 +125,63 @@ def extract_costs(benefit):
         label = COPAY_TYPE_DISPLAY.get(code, code)
         applicability = cost["applicability"]["coding"][0]["code"]
         key = "in_network" if applicability == "in-network" else "out_of_network"
-        result[key].append({"type": label, "amount": money_str(cost)})
+        item = {"type": label, "amount": money_str(cost)}
+        # v3: cost.qualifiers may say whether the deductible applies to this cost.
+        for q in cost.get("qualifiers", []):
+            qcode = q["coding"][0]["code"]
+            if qcode in DEDUCTIBLE_SCOPE:
+                # switch on the scope code: which deductible (if any) gates this cost
+                item["deductible_applies"], item["deductible_scope"] = DEDUCTIBLE_SCOPE[qcode]
+            elif qcode in ("individual", "family"):
+                item["tier"] = qcode
+        result[key].append(item)
     return result
+
+
+def add_plan_level_answers(important_questions, plan_resource):
+    """
+    v3: plan-level answers to Important Questions rows 3, 5, 6 and 7, put on the 'overall' row.
+      has_other_specific_deductibles  derived: True when the plan has a prescription-drug deductible row
+      specialist_referral_required    from plan extension (row 7)
+      out_of_network_coverage         from plan extension: none | emergency-only | full (rows 4 and 6)
+      out_of_pocket_exclusions        from plan extensions, coded (row 5)
+    """
+    overall = next((r for r in important_questions if r["category"] == "overall"), None)
+    if overall is None:
+        return
+    overall["has_other_specific_deductibles"] = any(
+        r["category"] == "prescription-drug" for r in important_questions
+    )
+    exclusions = []
+    for ext in plan_resource.get("extension", []):
+        url = ext["url"]
+        if url.endswith(":ext:specialist-referral-required"):
+            overall["specialist_referral_required"] = ext["valueBoolean"]
+        elif url.endswith(":ext:out-of-network-coverage"):
+            overall["out_of_network_coverage"] = ext["valueCode"]
+        elif url.endswith(":ext:out-of-pocket-exclusion"):
+            exclusions.append(ext["valueCode"])
+    if exclusions:
+        overall["out_of_pocket_exclusions"] = exclusions
+
+
+def add_deductible_summary(important_questions, rows):
+    """
+    v3: when the store says, per service, whether the deductible applies, list the
+    in-network services covered before the deductible on the 'overall' row.
+    Does nothing for plans whose store carries no such flags.
+    """
+    flagged = [r for r in rows if any("deductible_applies" in c for c in r.get("in_network", []))]
+    if not flagged:
+        return
+    before = [
+        {"category": r["category"], "label": r["label"]}
+        for r in flagged
+        if any(c.get("deductible_applies") is False for c in r["in_network"])
+    ]
+    for row in important_questions:
+        if row["category"] == "overall":
+            row["services_covered_before_deductible"] = before
 
 
 def extract_plan_costsharing(plan_resource):
@@ -184,6 +262,8 @@ def build_plan_report(plan_resource, org_lookup):
     owner_id = ref_id(plan_resource.get("ownedBy", {}).get("reference"))
     owner = org_lookup.get(owner_id, {})
     add_network_coverage(common_medical_events)
+    add_deductible_summary(important_questions, common_medical_events)
+    add_plan_level_answers(important_questions, plan_resource)
     hios_id = next((i["value"] for i in plan_resource.get("identifier", [])), None)
     return {
         "name": plan_resource.get("name"),
@@ -216,18 +296,28 @@ def build_plan_report(plan_resource, org_lookup):
     }
 
 
-def sbc_slot_gaps(hios_id):
+def plan_has_deductible_flags(plan_report):
+    """v3: True when the store carried per-service deductible-applies flags for this plan."""
+    return any("services_covered_before_deductible" in r for r in plan_report["important_questions"])
+
+
+def sbc_slot_gaps(hios_id, plan_report):
     """v2: SBC slots the CMS template needs that the FHIR store does not carry."""
     pre = f"plan[{hios_id}]"
     none = "none"
-    return [
-        {"field": pre + ".common_medical_events[*].deductible_applies",
-         "sbc_slot": "What You Will Pay cells (deductible applies / does not apply)",
-         "source": none, "status": "no-source",
-         "note": "The CMS sample states this per service. The report carries type and amount only."},
-        {"field": pre + ".important_questions[*].services_covered_before_deductible",
-         "sbc_slot": "Are there services covered before you meet your deductible?",
-         "source": none, "status": "no-source"},
+    has_flags = plan_has_deductible_flags(plan_report)
+    gaps = []
+    if not has_flags:
+        gaps += [
+            {"field": pre + ".common_medical_events[*].deductible_applies",
+             "sbc_slot": "What You Will Pay cells (deductible applies / does not apply)",
+             "source": none, "status": "no-source",
+             "note": "The CMS sample states this per service. The report carries type and amount only."},
+            {"field": pre + ".important_questions[*].services_covered_before_deductible",
+             "sbc_slot": "Are there services covered before you meet your deductible?",
+             "source": none, "status": "no-source"},
+        ]
+    return gaps + [
         {"field": pre + ".important_questions[*].out_of_pocket_exclusions",
          "sbc_slot": "What is not included in the out-of-pocket limit?",
          "source": none, "status": "no-source"},
@@ -273,6 +363,21 @@ def build_notes(plans_used):
     ]
     for hios_id, plan in plans_used.items():
         cats = {r["category"] for r in plan["common_medical_events"]}
+        overall = next((r for r in plan["important_questions"] if r["category"] == "overall"), {})
+        proposed = []
+        if plan_has_deductible_flags(plan):
+            proposed.append("deductible_applies")
+        if "out_of_pocket_exclusions" in overall:
+            proposed.append("out_of_pocket_exclusions")
+        if proposed:
+            notes.append(f"plan[{hios_id}]: {' and '.join(proposed)} values are PROPOSED (2026-11-24), not "
+                         "taken from a source document. They await approval.")
+        if any(c.get("tier") == "family" for c in overall.get("in_network", [])):
+            notes.append(f"plan[{hios_id}]: tier 'family' amounts are twice the individual amounts, per the "
+                         "plan's stated rule that family amounts are double.")
+        if overall.get("has_other_specific_deductibles") is False:
+            notes.append(f"plan[{hios_id}]: no other specific-service deductibles. The store models those only "
+                         "as a prescription-drug deductible row, and this plan has none.")
         if plan.get("plan_type") == "HMO":
             notes.append(f"plan[{hios_id}]: HMO. Out-of-network care is not covered except emergency services.")
         if not {"pediatric-vision-exam", "pediatric-dental"} & cats:
@@ -351,7 +456,10 @@ def build_employee_report(patient, coverages, plan_lookup, org_lookup):
                     "status": info["status"],
                 }
             )
-        gaps.extend(sbc_slot_gaps(hios_id))
+        slot_gaps = sbc_slot_gaps(hios_id, plan_report)
+        if any("out_of_pocket_exclusions" in r for r in plan_report["important_questions"]):
+            slot_gaps = [g for g in slot_gaps if not g["field"].endswith(".out_of_pocket_exclusions")]
+        gaps.extend(slot_gaps)
 
     return {
         "employee": {
@@ -364,8 +472,8 @@ def build_employee_report(patient, coverages, plan_lookup, org_lookup):
         "plans": plans_used,
         "_report_meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "report_version": "2",
-            "generated_from": "HAPI FHIR server (database report only — no regulatory/DITA content included)",
+            "report_version": "3",
+            "generated_from": GENERATED_FROM,
             "gaps": gaps,
             "content_dependencies": CONTENT_DEPENDENCIES,
             "notes": build_notes(plans_used),
@@ -373,21 +481,46 @@ def build_employee_report(patient, coverages, plan_lookup, org_lookup):
     }
 
 
+def coverages_from_bundle(resources, patient_id):
+    """v3 offline mode: Coverage resources whose beneficiary is this Patient."""
+    ref = f"Patient/{patient_id}"
+    return [
+        r for r in resources
+        if r["resourceType"] == "Coverage" and r.get("beneficiary", {}).get("reference") == ref
+    ]
+
+
 def main():
+    global GENERATED_FROM
     parser = argparse.ArgumentParser(
-        description="Build per-employee database reports from a HAPI FHIR server."
+        description="Build per-employee database reports from a HAPI FHIR server (or a Bundle file)."
     )
     parser.add_argument("--base", default="http://localhost:8080/fhir", help="FHIR server base URL")
+    parser.add_argument("--bundle", help="v3: read this transaction Bundle file instead of a server (offline)")
+    parser.add_argument("--only", help="v3: build only this Patient id (for example tom-brennan)")
     parser.add_argument("--out", default="./reports", help="Output directory for JSON reports")
     args = parser.parse_args()
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"Fetching from {args.base} ...")
-    patients = fetch_all(args.base, "Patient")
-    plans = fetch_all(args.base, "InsurancePlan")
-    orgs = fetch_all(args.base, "Organization")
+    if args.bundle:
+        print(f"Reading {args.bundle} (offline, no server) ...")
+        with open(args.bundle, encoding="utf-8") as f:
+            resources = [e["resource"] for e in json.load(f)["entry"]]
+        GENERATED_FROM = ("FHIR transaction Bundle file, read directly without a server "
+                          "(database report only — no regulatory/DITA content included)")
+        patients = [r for r in resources if r["resourceType"] == "Patient"]
+        plans = [r for r in resources if r["resourceType"] == "InsurancePlan"]
+        orgs = [r for r in resources if r["resourceType"] == "Organization"]
+    else:
+        resources = None
+        print(f"Fetching from {args.base} ...")
+        patients = fetch_all(args.base, "Patient")
+        plans = fetch_all(args.base, "InsurancePlan")
+        orgs = fetch_all(args.base, "Organization")
+    if args.only:
+        patients = [p for p in patients if p["id"] == args.only]
 
     plan_lookup = {}
     for plan in plans:
@@ -399,7 +532,10 @@ def main():
     print(f"Found {len(patients)} patients, {len(plans)} plans, {len(orgs)} organizations.")
 
     for patient in patients:
-        coverages = fetch_all(args.base, "Coverage", {"patient": f"Patient/{patient['id']}"})
+        if resources is not None:
+            coverages = coverages_from_bundle(resources, patient["id"])
+        else:
+            coverages = fetch_all(args.base, "Coverage", {"patient": f"Patient/{patient['id']}"})
         report = build_employee_report(patient, coverages, plan_lookup, org_lookup)
         out_path = out_dir / f"sbc-report-{patient['id']}.json"
         with open(out_path, "w", encoding="utf-8") as f:

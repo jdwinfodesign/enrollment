@@ -170,7 +170,7 @@
         "status": "active",
         "experimental": true,
         "publisher": "Fictive — enrollment/Certificate of Coverage demo project",
-        "description": "Reserved for individual/family qualifiers on cost-sharing amounts. Not yet used in v2 (deductible/OOP individual amounts are stated directly; family amounts are documented as double via the accompanying requirement text) — kept for a future iteration that wants to state both explicitly per cost entry.",
+        "description": "Individual/family qualifiers on cost-sharing amounts. Used (proposal 2026-11-24) on the overall deductible and out-of-pocket maximum of Alderwood Coastal HMO Bronze; other plans still state individual amounts only.",
         "caseSensitive": true,
         "content": "complete",
         "count": 2,
@@ -8252,8 +8252,7 @@
                       "display": "Overall plan-level deductible / out-of-pocket limit"
                     }
                   ]
-                },
-                "requirement": "Individual amounts shown; family amounts are double. Referral required to see a specialist. This plan does not cover out-of-network care, except emergency services."
+                }
               },
               {
                 "type": {
@@ -8729,7 +8728,18 @@
                           "unit": "USD",
                           "system": "urn:iso:std:iso:4217",
                           "code": "USD"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:cost-qualifier",
+                                "code": "individual",
+                                "display": "Individual"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "type": {
@@ -8754,7 +8764,90 @@
                           "unit": "USD",
                           "system": "urn:iso:std:iso:4217",
                           "code": "USD"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:cost-qualifier",
+                                "code": "individual",
+                                "display": "Individual"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": {
+                          "coding": [
+                            {
+                              "system": "http://terminology.hl7.org/CodeSystem/coverage-copay-type",
+                              "code": "deductible",
+                              "display": "Deductible"
+                            }
+                          ]
+                        },
+                        "applicability": {
+                          "coding": [
+                            {
+                              "system": "http://terminology.hl7.org/CodeSystem/insuranceplan-applicability",
+                              "code": "in-network"
+                            }
+                          ]
+                        },
+                        "value": {
+                          "value": 14000,
+                          "unit": "USD",
+                          "system": "urn:iso:std:iso:4217",
+                          "code": "USD"
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:cost-qualifier",
+                                "code": "family",
+                                "display": "Family"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": {
+                          "coding": [
+                            {
+                              "system": "http://terminology.hl7.org/CodeSystem/coverage-copay-type",
+                              "code": "maxoutofpocket",
+                              "display": "Maximum out of pocket"
+                            }
+                          ]
+                        },
+                        "applicability": {
+                          "coding": [
+                            {
+                              "system": "http://terminology.hl7.org/CodeSystem/insuranceplan-applicability",
+                              "code": "in-network"
+                            }
+                          ]
+                        },
+                        "value": {
+                          "value": 18400,
+                          "unit": "USD",
+                          "system": "urn:iso:std:iso:4217",
+                          "code": "USD"
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:cost-qualifier",
+                                "code": "family",
+                                "display": "Family"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -8805,7 +8898,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -8856,7 +8960,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -8907,7 +9022,18 @@
                           "unit": "USD",
                           "system": "urn:iso:std:iso:4217",
                           "code": "USD"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-none",
+                                "display": "Deductible does not apply"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -8958,7 +9084,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9009,7 +9146,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9060,7 +9208,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9111,7 +9270,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9162,7 +9332,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9213,7 +9394,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9264,7 +9456,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9315,7 +9518,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9366,7 +9580,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "type": {
@@ -9391,7 +9616,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9442,7 +9678,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       },
                       {
                         "type": {
@@ -9467,7 +9714,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9518,7 +9776,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9569,7 +9838,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9620,7 +9900,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9671,7 +9962,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9722,7 +10024,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9773,7 +10086,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9824,7 +10148,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9875,7 +10210,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9926,7 +10272,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -9977,7 +10334,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -10028,7 +10396,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -10079,7 +10458,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -10130,7 +10520,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -10181,7 +10582,18 @@
                           "unit": "%",
                           "system": "http://unitsofmeasure.org",
                           "code": "%"
-                        }
+                        },
+                        "qualifiers": [
+                          {
+                            "coding": [
+                              {
+                                "system": "urn:fictive:alderwood-demo:deductible-scope",
+                                "code": "deductible-overall",
+                                "display": "Overall deductible applies first"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -10238,6 +10650,28 @@
                 ]
               }
             ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "urn:fictive:alderwood-demo:ext:specialist-referral-required",
+            "valueBoolean": true
+          },
+          {
+            "url": "urn:fictive:alderwood-demo:ext:out-of-network-coverage",
+            "valueCode": "emergency-only"
+          },
+          {
+            "url": "urn:fictive:alderwood-demo:ext:out-of-pocket-exclusion",
+            "valueCode": "premiums"
+          },
+          {
+            "url": "urn:fictive:alderwood-demo:ext:out-of-pocket-exclusion",
+            "valueCode": "balance-billing"
+          },
+          {
+            "url": "urn:fictive:alderwood-demo:ext:out-of-pocket-exclusion",
+            "valueCode": "non-covered-services"
           }
         ]
       },
@@ -16457,6 +16891,41 @@
       "request": {
         "method": "PUT",
         "url": "Coverage/kevin-walsh-dental"
+      }
+    },
+    {
+      "fullUrl": "CodeSystem/alderwood-demo-deductible-scope",
+      "resource": {
+        "resourceType": "CodeSystem",
+        "id": "alderwood-demo-deductible-scope",
+        "url": "urn:fictive:alderwood-demo:deductible-scope",
+        "version": "1.0.0",
+        "name": "AlderwoodDemoDeductibleScope",
+        "title": "Alderwood Demo Deductible Scope Codes (fictive)",
+        "status": "active",
+        "experimental": true,
+        "caseSensitive": true,
+        "content": "complete",
+        "count": 3,
+        "description": "Which deductible gates a cost-sharing amount (switch value in InsurancePlan.plan.specificCost.benefit.cost.qualifiers).",
+        "concept": [
+          {
+            "code": "deductible-none",
+            "display": "Deductible does not apply"
+          },
+          {
+            "code": "deductible-overall",
+            "display": "Overall deductible applies first"
+          },
+          {
+            "code": "deductible-prescription",
+            "display": "Prescription-drug deductible applies first"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "url": "CodeSystem/alderwood-demo-deductible-scope"
       }
     }
   ]
