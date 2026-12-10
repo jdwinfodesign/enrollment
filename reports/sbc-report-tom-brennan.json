@@ -81,7 +81,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -97,7 +98,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -113,7 +115,8 @@
             {
               "type": "Copay",
               "amount": "$0",
-              "deductible_applies": false
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [],
@@ -129,7 +132,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -145,7 +149,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -161,7 +166,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -177,7 +183,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -193,7 +200,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -209,7 +217,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -225,7 +234,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -242,7 +252,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -258,14 +269,16 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -280,14 +293,16 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -302,7 +317,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -318,7 +334,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -335,7 +352,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -351,7 +369,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -367,7 +386,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -383,7 +403,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -399,7 +420,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -415,7 +437,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -431,7 +454,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -453,7 +477,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -475,7 +500,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -497,7 +523,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -513,7 +540,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -530,7 +558,8 @@
             {
               "type": "Coinsurance",
               "amount": "40%",
-              "deductible_applies": true
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [],
@@ -598,7 +627,7 @@
     }
   },
   "_report_meta": {
-    "generated_at": "2026-11-24T19:24:51+00:00",
+    "generated_at": "2026-12-09T20:19:21+00:00",
     "report_version": "3",
     "generated_from": "FHIR transaction Bundle file, read directly without a server (database report only — no regulatory/DITA content included)",
     "gaps": [

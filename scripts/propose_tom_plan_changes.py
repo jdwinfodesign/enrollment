@@ -1,67 +1,34 @@
 #!/usr/bin/env python3
 """
-propose_tom_plan_changes.py  (proposal, 2026-11-24)
+propose_tom_plan_changes.py  (proposal 2026-11-24; deductible flags moved out 2026-12-10)
 
 Copies the transaction Bundle and changes ONE plan (Alderwood Coastal HMO Bronze,
 Tom Brennan's plan) so the store can answer all seven SBC "Important Questions".
 
-  1. Deductible flags: cost.qualifiers on each copay / coinsurance entry
-     (preventive-care = deductible-waived, every other costed service = deductible-applies).
-     The values are PROPOSED.
-  2. Family amounts: the overall deductible and out-of-pocket maximum get an
+  The deductible scope codes are no longer set here. Run add_deductible_flags.py
+  on this script's output (see its header) to add them.
+
+  1. Family amounts: the overall deductible and out-of-pocket maximum get an
      "individual" qualifier, plus a new "family" entry at double the amount
      (the plan already stated "family amounts are double"). Uses the existing
      local cost-qualifier CodeSystem.
-  3. Plan-level extensions replace the prose in the overall benefit's `requirement`:
+  2. Plan-level extensions replace the prose in the overall benefit's `requirement`:
        specialist-referral-required = true
        out-of-network-coverage      = emergency-only
        out-of-pocket-exclusion      = premiums, balance-billing, non-covered-services (PROPOSED)
      The prose `requirement` on the overall benefit is then removed, because the
      data now carries all three facts it stated.
 
-Usage: python3 -I propose_tom_plan_changes.py <in-bundle> <out-bundle>
+Usage: python3 -I scripts/propose_tom_plan_changes.py <in-bundle> <out-bundle>
 """
 import copy
 import json
 import sys
 
 PLAN_ID = "coastal-hmo-bronze"
-DED_SYSTEM = "urn:fictive:alderwood-demo:deductible-applicability"
 QUAL_SYSTEM = "urn:fictive:alderwood-demo:cost-qualifier"
 EXT = "urn:fictive:alderwood-demo:ext:"
-WAIVED_CATEGORIES = {"preventive-care"}
-COST_CODES = {"copay", "copaypct"}
 OOP_EXCLUSIONS = ["premiums", "balance-billing", "non-covered-services"]
-
-DED_CODESYSTEM = {
-    "fullUrl": "CodeSystem/alderwood-demo-deductible-applicability",
-    "resource": {
-        "resourceType": "CodeSystem",
-        "id": "alderwood-demo-deductible-applicability",
-        "url": DED_SYSTEM,
-        "version": "1.0.0",
-        "name": "AlderwoodDemoDeductibleApplicability",
-        "title": "Alderwood Demo Deductible Applicability Codes (fictive)",
-        "status": "active",
-        "experimental": True,
-        "publisher": "Fictive — enrollment/Certificate of Coverage demo project",
-        "description": (
-            "Local, fictive code system used as InsurancePlan.plan.specificCost.benefit.cost.qualifiers "
-            "to say whether the deductible applies to a service's copay or coinsurance. Feeds the SBC "
-            "'deductible applies / does not apply' text and the Important Questions row "
-            "'Are there services covered before you meet your deductible?'."
-        ),
-        "caseSensitive": True,
-        "content": "complete",
-        "count": 2,
-        "concept": [
-            {"code": "deductible-applies", "display": "Deductible applies"},
-            {"code": "deductible-waived", "display": "Deductible does not apply"},
-        ],
-    },
-    "request": {"method": "PUT", "url": "CodeSystem/alderwood-demo-deductible-applicability"},
-}
-
 
 def qualifier(system, code, display):
     return [{"coding": [{"system": system, "code": code, "display": display}]}]
@@ -76,7 +43,7 @@ def main(src, dst):
         bundle = json.load(f)
 
     plan = next(e["resource"] for e in bundle["entry"] if e["resource"].get("id") == PLAN_ID)
-    counts = {"deductible-applies": 0, "deductible-waived": 0, "family entries added": 0}
+    counts = {"family entries added": 0}
 
     for p in plan["plan"]:
         for sc in p["specificCost"]:
@@ -85,12 +52,7 @@ def main(src, dst):
                 new_costs = []
                 for cost in benefit.get("cost", []):
                     code = cost_code(cost)
-                    if code in COST_CODES:
-                        q = "deductible-waived" if category in WAIVED_CATEGORIES else "deductible-applies"
-                        disp = "Deductible does not apply" if q == "deductible-waived" else "Deductible applies"
-                        cost["qualifiers"] = qualifier(DED_SYSTEM, q, disp)
-                        counts[q] += 1
-                    elif category == "overall" and code in ("deductible", "maxoutofpocket"):
+                    if category == "overall" and code in ("deductible", "maxoutofpocket"):
                         cost["qualifiers"] = qualifier(QUAL_SYSTEM, "individual", "Individual")
                         family = copy.deepcopy(cost)
                         family["qualifiers"] = qualifier(QUAL_SYSTEM, "family", "Family")
@@ -112,10 +74,6 @@ def main(src, dst):
         ]
         + [{"url": EXT + "out-of-pocket-exclusion", "valueCode": c} for c in OOP_EXCLUSIONS]
     )
-
-    ids = {e["resource"].get("id") for e in bundle["entry"]}
-    if DED_CODESYSTEM["resource"]["id"] not in ids:
-        bundle["entry"].append(DED_CODESYSTEM)
 
     # The reserved cost-qualifier CodeSystem is now used; say so.
     for e in bundle["entry"]:

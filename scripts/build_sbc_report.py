@@ -13,7 +13,8 @@ The original is untouched. Additions:
 Output files are named sbc-report-<patient_id>.json.
 
 v3 additions (2026-11-24, proposal):
-  5. cost.qualifiers in the store -> "deductible_applies": true/false on each
+  5. cost.qualifiers in the store -> "deductible_applies": true/false plus
+     "deductible_scope": none | overall | prescription on each
      in_network / out_of_network cost item
   6. important_questions[overall].services_covered_before_deductible
   7. gaps for those two slots are emitted only for plans without the flags
@@ -40,9 +41,10 @@ This report does NOT include any regulatory/boilerplate content
 that's DITA-side conditional content, not database content, and is out
 of scope here by design.
 
-Usage:
-    python build_sbc_report.py
-    python build_sbc_report.py --base http://localhost:8080/fhir --out ./reports
+Usage (from the repo's top-level folder):
+    python scripts/build_sbc_report.py --out ./reports
+    python scripts/build_sbc_report.py --base http://localhost:8080/fhir --out ./reports
+    python scripts/build_sbc_report.py --bundle scripts/hapi-fhir-transaction-bundle.json --out ./reports
 """
 
 import argparse
@@ -107,6 +109,14 @@ def money_str(cost):
     return str(value.get("value"))
 
 
+# cost.qualifiers switch (system urn:fictive:alderwood-demo:deductible-scope)
+DEDUCTIBLE_SCOPE = {
+    "deductible-none": (False, "none"),
+    "deductible-overall": (True, "overall"),
+    "deductible-prescription": (True, "prescription"),
+}
+
+
 def extract_costs(benefit):
     """Split a specificCost.benefit's cost[] entries by network applicability."""
     result = {"in_network": [], "out_of_network": []}
@@ -119,10 +129,9 @@ def extract_costs(benefit):
         # v3: cost.qualifiers may say whether the deductible applies to this cost.
         for q in cost.get("qualifiers", []):
             qcode = q["coding"][0]["code"]
-            if qcode == "deductible-waived":
-                item["deductible_applies"] = False
-            elif qcode == "deductible-applies":
-                item["deductible_applies"] = True
+            if qcode in DEDUCTIBLE_SCOPE:
+                # switch on the scope code: which deductible (if any) gates this cost
+                item["deductible_applies"], item["deductible_scope"] = DEDUCTIBLE_SCOPE[qcode]
             elif qcode in ("individual", "family"):
                 item["tier"] = qcode
         result[key].append(item)

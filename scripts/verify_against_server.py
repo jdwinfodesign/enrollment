@@ -14,13 +14,14 @@ Steps (each prints OK / PROBLEM):
   2. Build Tom's report from the server with the report-builder.
   3. Compare that report to the expected one (ignoring generated_at and generated_from).
 
-Usage:
-  python verify_against_server.py --report sbc-report-tom-brennan.json --builder build_sbc_report_v3.py
-  python verify_against_server.py --load hapi-fhir-transaction-bundle-proposed-v2.json \
-        --report sbc-report-tom-brennan.json --builder build_sbc_report_v3.py
+Usage (from the repo's top-level folder):
+  python scripts/verify_against_server.py --report reports/sbc-report-tom-brennan.json --builder scripts/build_sbc_report.py
+  python scripts/verify_against_server.py --load scripts/hapi-fhir-transaction-bundle.json \
+        --report reports/sbc-report-tom-brennan.json --builder scripts/build_sbc_report.py
   Optional: --base http://localhost:8080/fhir
 
-To undo a --load, run it again with --load pointing at the original bundle.
+To undo a --load, run it again with --load pointing at the original (pre-Tom) bundle,
+which is the master branch's hapi-fhir-transaction-bundle.json (git show master:hapi-fhir-transaction-bundle.json).
 (A PUT replaces a resource with the same id, so Tom's plan returns to its original form.)
 """
 import argparse
@@ -34,8 +35,11 @@ from pathlib import Path
 
 PLAN_ID = "coastal-hmo-bronze"
 EXPECTED_QUALIFIERS = {
-    "deductible-applies": 28,
-    "deductible-waived": 1,
+    "deductible-overall": 28,
+    "deductible-none": 1,
+    "deductible-prescription": 0,
+    "deductible-applies": 0,
+    "deductible-waived": 0,
     "individual": 2,
     "family": 2,
 }
