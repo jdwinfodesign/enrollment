@@ -9,7 +9,7 @@ scripts and reports folders). All scripts and the bundle live in scripts\.
 
    http://localhost:8080/fhir/metadata
 
-2. LOAD THE BUNDLE (34 resources, safe to repeat)
+2. LOAD THE BUNDLE (36 resources, safe to repeat)
 
    curl.exe -X POST "http://localhost:8080/fhir" -H "Content-Type: application/fhir+json" -H "Accept: application/fhir+json" --data-binary "@scripts/hapi-fhir-transaction-bundle.json" -o bundle-response.json
 
@@ -17,7 +17,7 @@ scripts and reports folders). All scripts and the bundle live in scripts\.
    for Invoke-WebRequest and the flags will fail.
 
 3. CHECK THE LOAD
-   Expect 34 entries, all "200 OK":
+   Expect 36 entries, all "200 OK":
 
    (Get-Content bundle-response.json -Raw | ConvertFrom-Json).entry.response.status | Group-Object
 
@@ -49,12 +49,18 @@ scripts and reports folders). All scripts and the bundle live in scripts\.
      on Quantity. Reload the current bundle (step 2).
    - Generated timestamps differ on every run. That is expected.
 
-7. VERIFY THE LOAD (optional, recommended after any bundle change)
-   Loads the bundle, reads Tom's plan back from the server, rebuilds his
-   report from the server and compares it with reports\sbc-report-tom-brennan.json:
+7. VERIFY THE LOAD (recommended after any bundle change)
+   Loads the bundle, then checks all six plans and all six employees:
+   - every resource in the bundle is read back from the server and compared with the bundle
+     (anything HAPI dropped is named by path);
+   - no InsurancePlan carries free text (no text, requirement, note, description, comment,
+     valueString or valueMarkdown);
+   - for each file in reports\, the report rebuilt from the server is compared with the committed file.
 
-   python scripts/verify_against_server.py --load scripts/hapi-fhir-transaction-bundle.json --report reports/sbc-report-tom-brennan.json --builder scripts/build_sbc_report.py
+   python scripts/verify_against_server.py --load scripts/hapi-fhir-transaction-bundle.json --builder scripts/build_sbc_report.py
 
    Prints OK or PROBLEM per check; ends with ALL CHECKS PASSED when clean.
+   Server already loaded:  python scripts/verify_against_server.py --builder scripts/build_sbc_report.py
+   No server (free-text check only):  python scripts/verify_against_server.py --lint-only
    scripts/build_sbc_report.py can also read the bundle file with no server:
-   python scripts/build_sbc_report.py --bundle scripts/hapi-fhir-transaction-bundle.json --only tom-brennan --out .\reports
+   python scripts/build_sbc_report.py --bundle scripts/hapi-fhir-transaction-bundle.json --out .\reports
