@@ -49,24 +49,91 @@
           "in_network": [
             {
               "type": "Deductible",
-              "amount": "$1,000"
+              "amount": "$1,000",
+              "tier": "individual"
             },
             {
               "type": "Maximum out-of-pocket",
-              "amount": "$5,000"
+              "amount": "$5,000",
+              "tier": "individual"
+            },
+            {
+              "type": "Deductible",
+              "amount": "$2,000",
+              "tier": "family"
+            },
+            {
+              "type": "Maximum out-of-pocket",
+              "amount": "$10,000",
+              "tier": "family"
             }
           ],
           "out_of_network": [
             {
               "type": "Deductible",
-              "amount": "$2,000"
+              "amount": "$2,000",
+              "tier": "individual"
             },
             {
               "type": "Maximum out-of-pocket",
-              "amount": "$10,000"
+              "amount": "$10,000",
+              "tier": "individual"
+            },
+            {
+              "type": "Deductible",
+              "amount": "$4,000",
+              "tier": "family"
+            },
+            {
+              "type": "Maximum out-of-pocket",
+              "amount": "$20,000",
+              "tier": "family"
             }
           ],
-          "requirement": "Individual amounts shown; family amounts are double. No referral required to see a specialist."
+          "services_covered_before_deductible": [
+            {
+              "category": "primary-care-visit",
+              "label": "Primary care visit"
+            },
+            {
+              "category": "specialist-visit",
+              "label": "Specialist visit"
+            },
+            {
+              "category": "preventive-care",
+              "label": "Preventive care / screening / immunization"
+            },
+            {
+              "category": "diagnostic-test",
+              "label": "Diagnostic test (x-ray, blood work)"
+            },
+            {
+              "category": "rx-generic",
+              "label": "Generic drugs (Tier 1)"
+            },
+            {
+              "category": "rx-preferred-brand",
+              "label": "Preferred brand drugs (Tier 2)"
+            },
+            {
+              "category": "urgent-care",
+              "label": "Urgent care"
+            },
+            {
+              "category": "behavioral-health-outpatient",
+              "label": "Mental/behavioral health, outpatient services"
+            }
+          ],
+          "has_other_specific_deductibles": true,
+          "specialist_referral_required": false,
+          "out_of_network_coverage": "full",
+          "out_of_pocket_exclusions": [
+            "premiums",
+            "balance-billing",
+            "non-covered-services",
+            "preauthorization-penalty",
+            "out-of-network-cost-sharing"
+          ]
         },
         {
           "category": "prescription-drug",
@@ -74,11 +141,16 @@
           "in_network": [
             {
               "type": "Deductible",
-              "amount": "$150"
+              "amount": "$150",
+              "tier": "individual"
+            },
+            {
+              "type": "Deductible",
+              "amount": "$300",
+              "tier": "family"
             }
           ],
-          "out_of_network": [],
-          "requirement": "Applies before this plan begins to pay for prescription drug coverage."
+          "out_of_network": []
         }
       ],
       "common_medical_events": [
@@ -88,13 +160,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$25"
+              "amount": "$25",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -108,13 +184,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$45"
+              "amount": "$45",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -128,13 +208,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$0"
+              "amount": "$0",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -148,13 +232,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$20"
+              "amount": "$20",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -168,13 +256,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$75"
+              "amount": "$75",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -188,13 +280,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$10"
+              "amount": "$10",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "network_coverage": {
@@ -208,13 +304,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$35"
+              "amount": "$35",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "network_coverage": {
@@ -228,13 +328,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "25%"
+              "amount": "25%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "network_coverage": {
@@ -248,13 +352,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "30%"
+              "amount": "30%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "prescription"
             }
           ],
           "network_coverage": {
@@ -268,16 +376,21 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$200"
+              "amount": "$200",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
-          "requirement": "Preauthorization required; benefits may be reduced by 50% if not obtained.",
+          "preauthorization_required": true,
+          "preauthorization_penalty": "50%",
           "network_coverage": {
             "in_network": "covered",
             "out_of_network": "covered"
@@ -289,13 +402,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -309,13 +426,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$200"
+              "amount": "$200",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Copay",
-              "amount": "$200"
+              "amount": "$200",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -329,13 +450,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -349,13 +474,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$40"
+              "amount": "$40",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -369,16 +498,21 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
-          "requirement": "Preauthorization required; benefits may be reduced by 50% if not obtained.",
+          "preauthorization_required": true,
+          "preauthorization_penalty": "50%",
           "network_coverage": {
             "in_network": "covered",
             "out_of_network": "covered"
@@ -390,13 +524,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -410,13 +548,17 @@
           "in_network": [
             {
               "type": "Copay",
-              "amount": "$25"
+              "amount": "$25",
+              "deductible_applies": false,
+              "deductible_scope": "none"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -430,13 +572,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -450,13 +596,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -470,13 +620,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -490,13 +644,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -510,13 +668,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "limits": [
@@ -536,13 +698,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "limits": [
@@ -562,13 +728,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "limits": [
@@ -588,13 +758,17 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "network_coverage": {
@@ -608,16 +782,21 @@
           "in_network": [
             {
               "type": "Coinsurance",
-              "amount": "15%"
+              "amount": "15%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
           "out_of_network": [
             {
               "type": "Coinsurance",
-              "amount": "35%"
+              "amount": "35%",
+              "deductible_applies": true,
+              "deductible_scope": "overall"
             }
           ],
-          "requirement": "Preauthorization required; benefits may be reduced by 50% if not obtained.",
+          "preauthorization_required": true,
+          "preauthorization_penalty": "50%",
           "network_coverage": {
             "in_network": "covered",
             "out_of_network": "covered"
@@ -642,8 +821,8 @@
     }
   },
   "_report_meta": {
-    "generated_at": "2026-10-01T21:54:51+00:00",
-    "report_version": "2",
+    "generated_at": "2026-12-12T21:10:52+00:00",
+    "report_version": "4",
     "generated_from": "HAPI FHIR server (database report only — no regulatory/DITA content included)",
     "gaps": [
       {
@@ -663,25 +842,6 @@
         "sbc_slot": "Coverage Examples (three sample events)",
         "source": "policy_info",
         "status": "approximate"
-      },
-      {
-        "field": "plan[99101FL0040001].common_medical_events[*].deductible_applies",
-        "sbc_slot": "What You Will Pay cells (deductible applies / does not apply)",
-        "source": "none",
-        "status": "no-source",
-        "note": "The CMS sample states this per service. The report carries type and amount only."
-      },
-      {
-        "field": "plan[99101FL0040001].important_questions[*].services_covered_before_deductible",
-        "sbc_slot": "Are there services covered before you meet your deductible?",
-        "source": "none",
-        "status": "no-source"
-      },
-      {
-        "field": "plan[99101FL0040001].important_questions[*].out_of_pocket_exclusions",
-        "sbc_slot": "What is not included in the out-of-pocket limit?",
-        "source": "none",
-        "status": "no-source"
       },
       {
         "field": "plan[99101FL0040001].contact",
@@ -729,6 +889,7 @@
       "In common_medical_events an empty in_network or out_of_network array means not covered; see network_coverage. In important_questions an empty array means no separate value, which is not the same thing.",
       "sbc_applicable is false for dental and vision on the assumption that stand-alone dental and vision coverage is outside the SBC requirement. Confirm before relying on it.",
       "State is taken from Patient.address, else the group number (GRP-<ST>-nnnn), else the HIOS ID.",
+      "plan[99101FL0040001]: tier 'family' amounts are twice the individual amounts, per the plan's stated rule that family amounts are double.",
       "plan[99101FL0040001]: children's eye and dental rows are absent, not merely not covered. Consumers must handle an absent row."
     ]
   }

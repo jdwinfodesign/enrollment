@@ -24,6 +24,12 @@ v3 additions (2026-11-24, proposal):
      specialist_referral_required, out_of_network_coverage and
      out_of_pocket_exclusions (from plan extensions, when present)
 
+v4 additions (2026-12-12):
+ 11. benefit extensions in the store -> preauthorization_required (bool),
+     preauthorization_penalty ("50%", the benefit reduction) and covered (false, explicit
+     "not covered") on common_medical_events rows. The free-text requirement is gone from the
+     bundle; the builder still passes one through if an older bundle carries it.
+
 Original description follows.
 
 Queries a HAPI FHIR server and produces one JSON "database report" per
@@ -198,6 +204,15 @@ def extract_plan_costsharing(plan_resource):
             note = {}
             if "requirement" in benefit:
                 note["requirement"] = benefit["requirement"]
+            # v4: coded benefit extensions replace the old free-text requirement
+            for ext in benefit.get("extension", []):
+                url = ext["url"]
+                if url.endswith(":ext:preauthorization-required"):
+                    note["preauthorization_required"] = ext["valueBoolean"]
+                elif url.endswith(":ext:preauthorization-penalty"):
+                    note["preauthorization_penalty"] = f"{ext['valueQuantity']['value']}%"
+                elif url.endswith(":ext:covered"):
+                    note["covered"] = ext["valueBoolean"]
             if "limit" in benefit:
                 limits = []
                 for lim in benefit["limit"]:
@@ -257,6 +272,16 @@ def state_for_coverage(patient, group_number, hios_id):
     return state_from_hios(hios_id)
 
 
+def plan_type_code(plan_resource):
+    """PPO / HMO from InsurancePlan.type[].coding (HL7 v3-ActCode); falls back to text in an older bundle."""
+    for t in plan_resource.get("type", []):
+        for c in t.get("coding", []):
+            return c["code"]
+        if "text" in t:
+            return t["text"]
+    return None
+
+
 def build_plan_report(plan_resource, org_lookup):
     important_questions, common_medical_events = extract_plan_costsharing(plan_resource)
     owner_id = ref_id(plan_resource.get("ownedBy", {}).get("reference"))
@@ -269,7 +294,7 @@ def build_plan_report(plan_resource, org_lookup):
         "name": plan_resource.get("name"),
         "hios_id": hios_id,
         "state": state_from_hios(hios_id),
-        "plan_type": plan_resource.get("type", [{}])[0].get("text"),
+        "plan_type": plan_type_code(plan_resource),
         "period": plan_resource.get("period"),
         "insurer": owner.get("name"),
         "important_questions": important_questions,
@@ -364,14 +389,6 @@ def build_notes(plans_used):
     for hios_id, plan in plans_used.items():
         cats = {r["category"] for r in plan["common_medical_events"]}
         overall = next((r for r in plan["important_questions"] if r["category"] == "overall"), {})
-        proposed = []
-        if plan_has_deductible_flags(plan):
-            proposed.append("deductible_applies")
-        if "out_of_pocket_exclusions" in overall:
-            proposed.append("out_of_pocket_exclusions")
-        if proposed:
-            notes.append(f"plan[{hios_id}]: {' and '.join(proposed)} values are PROPOSED (2026-11-24), not "
-                         "taken from a source document. They await approval.")
         if any(c.get("tier") == "family" for c in overall.get("in_network", [])):
             notes.append(f"plan[{hios_id}]: tier 'family' amounts are twice the individual amounts, per the "
                          "plan's stated rule that family amounts are double.")
@@ -472,7 +489,7 @@ def build_employee_report(patient, coverages, plan_lookup, org_lookup):
         "plans": plans_used,
         "_report_meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "report_version": "3",
+            "report_version": "4",
             "generated_from": GENERATED_FROM,
             "gaps": gaps,
             "content_dependencies": CONTENT_DEPENDENCIES,

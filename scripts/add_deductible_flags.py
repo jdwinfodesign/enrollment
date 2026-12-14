@@ -19,7 +19,7 @@ Switch values (cost.qualifiers, system SCOPE_SYSTEM):
   deductible-prescription  the separate prescription-drug deductible applies first
 
 Idempotent: any existing qualifier from SCOPE_SYSTEM is replaced.
-All assignments are PROPOSALS for the data owner to approve (see rules below).
+Flat-copay and preventive-care rules approved 2026-12-11 (see rules below).
 """
 import json
 import sys
@@ -30,6 +30,13 @@ CODES = {
     "deductible-overall": "Overall deductible applies first",
     "deductible-prescription": "Prescription-drug deductible applies first",
 }
+# Flat copays (rule approved 2026-12-11): waived for routine care, applied for the rest.
+# A benefit in neither set is reported as UNDECIDED.
+COPAY_WAIVED = {"primary-care-visit", "specialist-visit", "urgent-care",
+                "behavioral-health-outpatient", "diagnostic-test", "rx-generic",
+                "rx-preferred-brand", "pediatric-vision-exam",
+                "pediatric-vision-hardware", "pediatric-dental"}
+COPAY_APPLIES = {"emergency-room", "imaging", "outpatient-surgery-facility"}
 SKIP_BENEFITS = {"overall", "prescription-drug", "visits-per-year", "days-per-year"}
 
 
@@ -50,16 +57,21 @@ def plan_deductible(plan, benefit_code):
     return None
 
 
-def scope_for(benefit, cost_type, has_rx_ded):
-    """Proposed rule. Returns a code, or None when the row is undecided."""
+def scope_for(benefit, cost_type, app, has_rx_ded):
+    """Approved rule. Returns a code, or None when the row is undecided."""
     if benefit == "preventive-care":
-        return "deductible-none"            # ACA: preventive covered before deductible
+        # The free-preventive-care rule is an in-network one.
+        return "deductible-none" if app != "out-of-network" else "deductible-overall"
     if cost_type == "copaypct":
         if benefit.startswith("rx-") and has_rx_ded:
             return "deductible-prescription"
         return "deductible-overall"
     if cost_type == "copay":
-        return None                         # flat copay: waived or not? needs a decision
+        if benefit in COPAY_WAIVED:
+            return "deductible-none"
+        if benefit in COPAY_APPLIES:
+            return "deductible-overall"
+        return None
     return None
 
 
@@ -101,7 +113,7 @@ def main(argv):
                 for c in bn.get("cost", []):
                     t = code_of(c["type"])
                     app = code_of(c["applicability"]) if "applicability" in c else "-"
-                    s = scope_for(b, t, rx_ded is not None)
+                    s = scope_for(b, t, app, rx_ded is not None)
                     c["qualifiers"] = [q for q in c.get("qualifiers", [])
                                        if not any(cd.get("system") == SCOPE_SYSTEM for cd in q["coding"])]
                     if s is None:
